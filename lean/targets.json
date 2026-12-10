@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-081447-6FE3-CamargoNishidaGaussianPageMultiEntropyLargeN",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $G(a;N_A,N_B,N_C)$ be the order-three genuine Rényi multi-entropy $\\mathrm{GM}^{(3)}_3(A:B:C)$ of the fully symmetric pure bosonic Gaussian state with subsystem mode counts $N_A,N_B,N_C$. Use the normalized replica integrals and the subtraction of half the sum of the three bipartite Rényi entropies as in Eqs. (2.1) and (2.10). The symmetric precision matrix has diagonal $a$ and off-diagonal entry $e^-$ from Eq. (3.1). The local purity is $1/a$.\n\nCamargo and Nishida ask for analytic large-$N$ formulas at Page time and multi-entropy time. With equal outgoing subsystem sizes, the Page configuration is $(2k,k,k)$ with $N=4k$, and the multi-entropy configuration is $(k,k,k)$ with $N=3k$. Establish the following formulas with explicit leading and constant terms and an error of order $1/N$.\n\nFor each fixed real $a>1$, put $d=a^2-1$. Show there exists a real $K>0$ such that every positive integer $k$ satisfies both bounds.\n\n$$\n\\left|G(a;2k,k,k)+\\frac{1}{12}\\log(4kd)-\\frac{1}{12}\\log\\!\\left(\\frac{400}{27}\\right)\\right|\n\\le \\frac{K}{4k},\n$$\n\n$$\n\\left|G(a;k,k,k)+\\frac{1}{12}\\log(3kd)-\\frac{1}{12}\\log\\!\\left(\\frac{27}{2}\\right)\\right|\n\\le \\frac{K}{3k}.\n$$",
+          "title": "Camargo–Nishida Page and multi-entropy asymptotics for fully symmetric Gaussian states",
+          "value": "The two formulas determine the asymptotic behavior of the order-three genuine multi-entropy at the Page and multi-entropy configurations for each fixed squeezing, through the constant term and with an $O(1/N)$ error."
+        },
+        "zh": {
+          "statement": "设 $G(a;N_A,N_B,N_C)$ 为全对称纯玻色高斯态的三阶真正 Rényi 多熵 $\\mathrm{GM}^{(3)}_3(A:B:C)$，其中 $N_A,N_B,N_C$ 为三个子系统的模数。按式 (2.1) 与 (2.10)，使用归一化副本积分，并从三方 Rényi 多熵中减去三项二方 Rényi 熵之和的一半。对称精度矩阵的对角元为 $a$，非对角元为式 (3.1) 的 $e^-$，局域纯度为 $1/a$。\n\nCamargo 与 Nishida 要求给出佩奇时刻和多熵时刻的解析大 $N$ 公式。两个辐射子系统等大时，佩奇构型为 $(2k,k,k)$，总模数 $N=4k$。多熵构型为 $(k,k,k)$，总模数 $N=3k$。证明以下公式给出的主项、常数项和 $1/N$ 阶误差界。\n\n对每个固定实数 $a>1$，令 $d=a^2-1$。证明存在实数 $K>0$，使每个正整数 $k$ 同时满足下列两式。\n\n$$\n\\left|G(a;2k,k,k)+\\frac{1}{12}\\log(4kd)-\\frac{1}{12}\\log\\!\\left(\\frac{400}{27}\\right)\\right|\n\\le \\frac{K}{4k},\n$$\n\n$$\n\\left|G(a;k,k,k)+\\frac{1}{12}\\log(3kd)-\\frac{1}{12}\\log\\!\\left(\\frac{27}{2}\\right)\\right|\n\\le \\frac{K}{3k}.\n$$",
+          "title": "Camargo–Nishida 全对称高斯态在佩奇时刻和多熵时刻的渐近公式",
+          "value": "这两条公式给出每个固定压缩参数下，佩奇构型和多熵构型的三阶真正多熵渐近式，精确至常数项，并控制 $O(1/N)$ 误差。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Hugo A. Camargo",
+          "Mitsuhiro Nishida"
+        ],
+        "locator": "§6, printed p. 18 (PDF p. 19), after Eqs. (6.2) and (6.3), in the paragraph beginning “These results can be seen as representing the ‘early-time’ behavior”. The request begins “It would be very interesting to obtain similar analytic formulas”.",
+        "path": "README.md",
+        "prior_credit": "Camargo and Nishida posed the request for analytic formulas in §6 and gave the two subsystem configurations in §5. The displayed coefficients and simultaneous error bounds are the answer formalized by TrureTuring in PageMultiEntropyLargeN.result at the cited revision.",
+        "revision": "7d1f613bacb60bd73687cdc7ba29012f80f517ad",
+        "sha256": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb"
+      },
+      "state": "preparing",
+      "target_digest": "ff699c5e47674ccbf1d495b5104cc3d3642d161991d6fcf1dca884cc4f6009bf"
+    }
+  }
 }
