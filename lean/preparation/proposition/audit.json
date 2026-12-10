@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For a = 1, eMinus is zero in the positive-mode cases. The target restricts a to the region of positive d.",
+      "clause": "gaussian-state",
+      "conclusion": "This selects the fully symmetric pure bosonic state. The source identifies its single-mode purity as the reciprocal of a.",
+      "definitions": "The diagonal branch is a and the off-diagonal branch is the real radical quotient eMinus in Eq. (3.1).",
+      "dependencies": "The state matrix uses real arithmetic and Eq. (3.1). The purity interpretation uses Eq. (3.3) as bibliographic context.",
+      "hypotheses": "The relevant mode counts are N = 4k and N = 3k with k positive and a strictly greater than one.",
+      "nonvacuity": "The smallest mode count is three, so N − 1 is positive, and a > 1 gives real nonnegative radical arguments.",
+      "quantifiers": "The formulas use a real diagonal parameter a and the total natural mode count N, summed over the selected parties.",
+      "scope_and_credit": "The matrix and local purity come from Camargo and Nishida. The latter is a description of the same state parameter.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Order one is used for the replica normalization Z1. Both entropy logarithms in the proposition are evaluated at order three.",
+      "clause": "replica-integrals",
+      "conclusion": "Z is the product-of-kernels Lebesgue contraction. S3 normalizes by the ninth power of Z1 and S2 by its third power at n = 3.",
+      "definitions": "The real density kernel uses sqrt(det(M/π)) and two quadratic forms. The twists match Eqs. (2.3)–(2.7) under replica indexing i + nj + 1.",
+      "dependencies": "Equation (2.22) specializes to a real precision matrix. Eqs. (2.24)–(2.28) identify the primed replica coordinates integrated in Z.",
+      "hypotheses": "With the real fully symmetric precision matrix, the three-party twists shift two separate coordinates and fix the third.",
+      "nonvacuity": "For the first allowed k, the finite state coordinate sets have four or three modes and the contraction has its full replica product.",
+      "quantifiers": "The contractions integrate over all real replica coordinates. All nine tripartite and three bipartite replicas are used at order three.",
+      "scope_and_credit": "Camargo and Nishida describe the replica convention in §2. The target specializes it to the real state of §3.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero-sized parties appear in the paper’s curve endpoints. The frozen bounds apply to the interior positive triples specified here.",
+      "clause": "genuine-order-three",
+      "conclusion": "G denotes the genuine order-three quantity, including every bipartite subtraction with the same coefficient and replica order.",
+      "definitions": "GM3 is S3 minus one half of the sum of S2 for AB:C, BC:A and CA:B, exactly the grouping in Eq. (2.10).",
+      "dependencies": "GM3 uses the normalized S3 and S2 definitions, with the same state parameter a in each term.",
+      "hypotheses": "All three party sizes are positive, so grouping any two gives positive left and right mode counts for the bipartite entropy.",
+      "nonvacuity": "At k = 1 the Page triple (2,1,1) and equal triple (1,1,1) each have all three grouped cuts defined.",
+      "quantifiers": "For each of the two tripartitions and each fixed a, the proposition evaluates GM3 with first argument equal to three.",
+      "scope_and_credit": "Equation (2.10) fixes the genuine subtraction. The restriction to replica order three matches the analysis in §5 and the §6 request.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The example N = 24 in §5 gives k = 6 for Page and k = 8 for the equal configuration. Each sequence spans its own positive multiples.",
+      "clause": "configurations",
+      "conclusion": "The two triples and their totals 4k and 3k are represented by the GM3 arguments and the denominator and logarithm factors.",
+      "definitions": "At Page time N_A = N_B + N_C and the outgoing sizes agree. At multi-entropy time all three party sizes agree.",
+      "dependencies": "Eqs. (5.1)–(5.3) and Fig. 3 supply the subsystem-size conditions used for the two sequences.",
+      "hypotheses": "The §5 convention N_B = N_C determines the Page family. Every term of the equal family automatically satisfies it.",
+      "nonvacuity": "The two families have positive triples for every k starting at one, so both total mode counts grow without bound.",
+      "quantifiers": "A single arbitrary positive integer k indexes the Page and equal-tripartition sequences in the same proposition.",
+      "scope_and_credit": "The physical terminology comes from §5. The mathematical hypothesis concerns the mode counts and places no condition on dynamics.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The endpoint a = 1 is the source’s vanishing-entropy case. The target also excludes k = 0, where both denominators would vanish.",
+      "clause": "fixed-squeezing-and-shared-error",
+      "conclusion": "There is one positive witness K for both bounds and every positive k, so each error is O(1/N) at fixed a.",
+      "definitions": "The quantity d is a² − 1 and is expanded in both logarithms. K is the one error constant used on the two right-hand sides.",
+      "dependencies": "The frozen prefix states the quantifiers directly, with no asymptotic or determinant identity assumed as an extra premise.",
+      "hypotheses": "The squeezing parameter is strictly above one and the mode index is strictly positive. These conditions give positive logarithm arguments.",
+      "nonvacuity": "For example a = 2 gives d = 3, and k = 1 gives real logarithm arguments twelve and nine in the two bounds.",
+      "quantifiers": "The Lean prefix is universal in real a, then existential in real K, then universal in natural k. That order permits K to depend on a.",
+      "scope_and_credit": "The paper requests large-N formulas. The all-positive-k error bounds and the shared witness are the quantitative answer supplied by TrureTuring.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At k = 1 the triple is (2,1,1) and the right side is K/4. The bound holds starting with this minimum Page size.",
+      "clause": "page-bound",
+      "conclusion": "The first absolute error is bounded above by K/(4k), yielding the leading term −log(Nd)/12 and constant log(400/27)/12.",
+      "definitions": "The expression is the absolute residual after adding log(4kd)/12 and subtracting log(400/27)/12 to the Page entropy.",
+      "dependencies": "The bound uses the integral-defined GM3 and Real.log. The fixed upstream claim has the same first inequality.",
+      "hypotheses": "The positivity of k and d gives a positive logarithm argument 4kd and a positive denominator 4k.",
+      "nonvacuity": "The first bound ranges over every positive multiple of four, providing an unbounded sequence of admissible total mode counts.",
+      "quantifiers": "For each fixed a > 1 and every positive natural k the first inequality uses the same existential K as the second.",
+      "scope_and_credit": "Page time is the authors’ first requested configuration. The coefficient 400/27 and error estimate are the formalized answer.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At k = 1 the triple is (1,1,1) and the right side is K/3. The bound holds starting with this minimum equal size.",
+      "clause": "multi-entropy-bound",
+      "conclusion": "The second absolute error is bounded above by K/(3k), yielding the leading term −log(Nd)/12 and constant log(27/2)/12.",
+      "definitions": "The expression is the absolute residual after adding log(3kd)/12 and subtracting log(27/2)/12 to the equal-tripartition entropy.",
+      "dependencies": "The bound uses the integral-defined GM3 and Real.log. The fixed upstream claim has the same second inequality.",
+      "hypotheses": "The positivity of k and d gives a positive logarithm argument 3kd and a positive denominator 3k.",
+      "nonvacuity": "The equal family ranges over every positive multiple of three, providing an unbounded sequence of admissible total mode counts.",
+      "quantifiers": "For each fixed a > 1 and every positive natural k the second inequality uses the same existential K as the first.",
+      "scope_and_credit": "Multi-entropy time is the authors’ second requested configuration. The coefficient 27/2 and error estimate are the formalized answer.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "92345ddebd4dd5e1c3fbc155425c57817b985f8b4a3db95679d868157cd26ed3",
+  "repository": "lean4human/L4H-20261210-081447-6FE3-CamargoNishidaGaussianPageMultiEntropyLargeN",
+  "reviewer_operation": "site-review-zwJr3tZBMJZT3CEXDzxG-bvnVkZnlw_lsByUkXIAiKw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen statement supplies both analytic formulas requested together in §6 of arXiv:2609.30754v2. The seven clauses account for the state, replica definitions, subtractions, configurations, quantifiers and both inequalities. Eqs. (6.2) and (6.3) motivate the request with the early-time family. The explicit constants and common error bound are credited to TrureTuring’s answer.",
+  "source_digest": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb",
+  "target_id": "proposition"
+}

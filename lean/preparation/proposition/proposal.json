@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The symmetric precision matrix has diagonal $a$ and off-diagonal entry $e^-$ from Eq. (3.1). The local purity is $1/a$.",
+      "id": "gaussian-state",
+      "lean_fragment": "noncomputable def CamargoNishidaGaussian.eMinus (a : ℝ) (N : ℕ) : ℝ :=\n  ((a ^ 2 - 1) * ((N : ℝ) - 2) -\n      Real.sqrt (a ^ 2 - 1) *\n        Real.sqrt ((a ^ 2 - 1) * (N : ℝ) ^ 2 + 4 * ((N : ℝ) - 1))) /\n    (2 * a * ((N : ℝ) - 1))\n\n/-- The fully symmetric matrix on a finite coordinate index. The physical\nmode count is N; in applications it is the cardinality of the index. -/\nnoncomputable def CamargoNishidaGaussian.symmetricMatrix {ι : Type*} [DecidableEq ι] (a : ℝ) (N : ℕ) :\n    Matrix ι ι ℝ :=\n  fun i j => if i = j then a else CamargoNishidaGaussian.eMinus a N",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the normalized replica integrals and the subtraction of half the sum of the three bipartite Rényi entropies as in Eqs. (2.1) and (2.10).",
+      "id": "replica-integrals",
+      "lean_fragment": "noncomputable def CamargoNishidaGaussian.gaussianKernel {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (M : Matrix ι ι ℝ) (q q' : ι → ℝ) : ℝ :=\n  Real.sqrt (Matrix.det (Real.pi⁻¹ • M)) *\n    Real.exp (-(q ⬝ᵥ (M *ᵥ q) + q' ⬝ᵥ (M *ᵥ q')) / 2)\n\n/-- A coordinate is a party label together with a local mode label. -/\nabbrev CamargoNishidaGaussian.Mode (parties : List ℕ) :=\n  Σ k : Fin parties.length, Fin (parties.get k)\n\n/-- The fully symmetric state in party coordinates. -/\nnoncomputable def CamargoNishidaGaussian.partyMatrix (a : ℝ) (parties : List ℕ) :\n    Matrix (CamargoNishidaGaussian.Mode parties) (CamargoNishidaGaussian.Mode parties) ℝ :=\n  CamargoNishidaGaussian.symmetricMatrix a parties.sum\n\n/-- The primed coordinate of party k in replica i is the unprimed\ncoordinate of replica g_k(i), with the same local mode label. -/\nnoncomputable def CamargoNishidaGaussian.primed {R : Type*} (parties : List ℕ)\n    (g : Fin parties.length → Equiv.Perm R)\n    (x : R → CamargoNishidaGaussian.Mode parties → ℝ) (i : R) : CamargoNishidaGaussian.Mode parties → ℝ :=\n  fun p => x (g p.1 i) p\n\n/-- The twisted replica contraction as a real Lebesgue integral. -/\nnoncomputable def CamargoNishidaGaussian.Z {R : Type*} [Fintype R] (parties : List ℕ)\n    (M : Matrix (CamargoNishidaGaussian.Mode parties) (CamargoNishidaGaussian.Mode parties) ℝ)\n    (g : Fin parties.length → Equiv.Perm R) : ℝ :=\n  ∫ x : R → CamargoNishidaGaussian.Mode parties → ℝ,\n    ∏ i : R, CamargoNishidaGaussian.gaussianKernel M (x i) (CamargoNishidaGaussian.primed parties g x i)\n\n/-- The replica torus for three parties. -/\nabbrev CamargoNishidaGaussian.Replica3 (n : ℕ) := Fin n × Fin n\n\n/-- Increment the first coordinate: consecutive cycles in the source. -/\nnoncomputable def CamargoNishidaGaussian.g_A (n : ℕ) : Equiv.Perm (CamargoNishidaGaussian.Replica3 n) :=\n  Equiv.prodCongr (finRotate n) (Equiv.refl (Fin n))\n\n/-- Increment the second coordinate: cycles with source stride n. -/\nnoncomputable def CamargoNishidaGaussian.g_B (n : ℕ) : Equiv.Perm (CamargoNishidaGaussian.Replica3 n) :=\n  Equiv.prodCongr (Equiv.refl (Fin n)) (finRotate n)\n\n/-- The third party has no twist. -/\nnoncomputable def CamargoNishidaGaussian.g_C (n : ℕ) : Equiv.Perm (CamargoNishidaGaussian.Replica3 n) := Equiv.refl _\n\nnoncomputable def CamargoNishidaGaussian.twists3 (n : ℕ) : Fin 3 → Equiv.Perm (CamargoNishidaGaussian.Replica3 n) :=\n  fun k => if k = 0 then CamargoNishidaGaussian.g_A n else if k = 1 then CamargoNishidaGaussian.g_B n else CamargoNishidaGaussian.g_C n\n\n/-- The tripartite replica integral has n² copies. -/\nnoncomputable def CamargoNishidaGaussian.Z3 (n NA NB NC : ℕ) (a : ℝ) : ℝ :=\n  CamargoNishidaGaussian.Z [NA, NB, NC] (CamargoNishidaGaussian.partyMatrix a [NA, NB, NC]) (CamargoNishidaGaussian.twists3 n)\n\n/-- For two parties the first is cycled and the second is untwisted. -/\nnoncomputable def CamargoNishidaGaussian.twists2 (n : ℕ) : Fin 2 → Equiv.Perm (Fin n) :=\n  fun k => if k = 0 then finRotate n else Equiv.refl _\n\nnoncomputable def CamargoNishidaGaussian.Z2 (n NL NR : ℕ) (a : ℝ) : ℝ :=\n  CamargoNishidaGaussian.Z [NL, NR] (CamargoNishidaGaussian.partyMatrix a [NL, NR]) (CamargoNishidaGaussian.twists2 n)\n\n/-- Sₙ⁽³⁾ includes the factor 1/n and the n²-th power of Z₁. -/\nnoncomputable def CamargoNishidaGaussian.S3 (n NA NB NC : ℕ) (a : ℝ) : ℝ :=\n  (1 / (1 - (n : ℝ))) * (1 / (n : ℝ)) *\n    Real.log (CamargoNishidaGaussian.Z3 n NA NB NC a / (CamargoNishidaGaussian.Z3 1 NA NB NC a) ^ (n ^ 2))\n\n/-- Sₙ⁽²⁾ includes the n-th power of Z₁. -/\nnoncomputable def CamargoNishidaGaussian.S2 (n NL NR : ℕ) (a : ℝ) : ℝ :=\n  (1 / (1 - (n : ℝ))) * Real.log (CamargoNishidaGaussian.Z2 n NL NR a / (CamargoNishidaGaussian.Z2 1 NL NR a) ^ n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $G(a;N_A,N_B,N_C)$ be the order-three genuine Rényi multi-entropy $\\mathrm{GM}^{(3)}_3(A:B:C)$ of the fully symmetric pure bosonic Gaussian state with subsystem mode counts $N_A,N_B,N_C$.",
+      "id": "genuine-order-three",
+      "lean_fragment": "noncomputable def CamargoNishidaGaussian.GM3 (n NA NB NC : ℕ) (a : ℝ) : ℝ :=\n  CamargoNishidaGaussian.S3 n NA NB NC a -\n    (1 / 2) * (CamargoNishidaGaussian.S2 n (NA + NB) NC a + CamargoNishidaGaussian.S2 n (NB + NC) NA a +\n      CamargoNishidaGaussian.S2 n (NC + NA) NB a)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With equal outgoing subsystem sizes, the Page configuration is $(2k,k,k)$ with $N=4k$, and the multi-entropy configuration is $(k,k,k)$ with $N=3k$.",
+      "id": "configurations",
+      "lean_fragment": "        (|CamargoNishidaGaussian.GM3 3 (2 * k) k k a +\n              (1 / 12 : ℝ) * Real.log ((4 * (k : ℝ)) * (a ^ 2 - 1)) -\n              (1 / 12 : ℝ) * Real.log (400 / 27 : ℝ)| ≤\n            K / (4 * (k : ℝ))) ∧\n        (|CamargoNishidaGaussian.GM3 3 k k k a +\n              (1 / 12 : ℝ) * Real.log ((3 * (k : ℝ)) * (a ^ 2 - 1)) -\n              (1 / 12 : ℝ) * Real.log (27 / 2 : ℝ)| ≤\n            K / (3 * (k : ℝ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each fixed real $a>1$, put $d=a^2-1$. Show there exists a real $K>0$ such that every positive integer $k$ satisfies both bounds.",
+      "id": "fixed-squeezing-and-shared-error",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (a : ℝ), 1 < a →\n    ∃ (K : ℝ), 0 < K ∧\n      ∀ (k : ℕ), 0 < k →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\left|G(a;2k,k,k)+\\frac{1}{12}\\log(4kd)-\\frac{1}{12}\\log\\!\\left(\\frac{400}{27}\\right)\\right|\n\\le \\frac{K}{4k},\n$$",
+      "id": "page-bound",
+      "lean_fragment": "        (|CamargoNishidaGaussian.GM3 3 (2 * k) k k a +\n              (1 / 12 : ℝ) * Real.log ((4 * (k : ℝ)) * (a ^ 2 - 1)) -\n              (1 / 12 : ℝ) * Real.log (400 / 27 : ℝ)| ≤\n            K / (4 * (k : ℝ))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\left|G(a;k,k,k)+\\frac{1}{12}\\log(3kd)-\\frac{1}{12}\\log\\!\\left(\\frac{27}{2}\\right)\\right|\n\\le \\frac{K}{3k}.\n$$",
+      "id": "multi-entropy-bound",
+      "lean_fragment": "        (|CamargoNishidaGaussian.GM3 3 k k k a +\n              (1 / 12 : ℝ) * Real.log ((3 * (k : ℝ)) * (a ^ 2 - 1)) -\n              (1 / 12 : ℝ) * Real.log (27 / 2 : ℝ)| ≤\n            K / (3 * (k : ℝ)))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7d1f613bacb60bd73687cdc7ba29012f80f517ad",
+  "reading": {
+    "en": {
+      "contribution": "The target gives leading logarithmic and constant terms for both order-three sequences at each fixed squeezing, with a single positive error constant and bounds for every positive mode index.",
+      "credit": "Hugo A. Camargo and Mitsuhiro Nishida posed the analytic question and specified the configurations. TrureTuring contributors supplied the explicit coefficients and simultaneous estimates in PageMultiEntropyLargeN.result.",
+      "motivation": "The paper studies how genuine Rényi multi-entropy depends on subsystem sizes. Its discussion asks for analytic large-mode formulas at the Page and multi-entropy configurations.",
+      "statement": "Let $G(a;N_A,N_B,N_C)$ be the order-three genuine Rényi multi-entropy $\\mathrm{GM}^{(3)}_3(A:B:C)$ of the fully symmetric pure bosonic Gaussian state with subsystem mode counts $N_A,N_B,N_C$. Use the normalized replica integrals and the subtraction of half the sum of the three bipartite Rényi entropies as in Eqs. (2.1) and (2.10). The symmetric precision matrix has diagonal $a$ and off-diagonal entry $e^-$ from Eq. (3.1). The local purity is $1/a$.\n\nCamargo and Nishida ask for analytic large-$N$ formulas at Page time and multi-entropy time. With equal outgoing subsystem sizes, the Page configuration is $(2k,k,k)$ with $N=4k$, and the multi-entropy configuration is $(k,k,k)$ with $N=3k$. Establish the following formulas with explicit leading and constant terms and an error of order $1/N$.\n\nFor each fixed real $a>1$, put $d=a^2-1$. Show there exists a real $K>0$ such that every positive integer $k$ satisfies both bounds.\n\n$$\n\\left|G(a;2k,k,k)+\\frac{1}{12}\\log(4kd)-\\frac{1}{12}\\log\\!\\left(\\frac{400}{27}\\right)\\right|\n\\le \\frac{K}{4k},\n$$\n\n$$\n\\left|G(a;k,k,k)+\\frac{1}{12}\\log(3kd)-\\frac{1}{12}\\log\\!\\left(\\frac{27}{2}\\right)\\right|\n\\le \\frac{K}{3k}.\n$$",
+      "title": "Camargo–Nishida Page and multi-entropy asymptotics for fully symmetric Gaussian states"
+    },
+    "zh": {
+      "contribution": "对每个固定压缩参数，目标给出两个三阶序列的对数主项与常数项，并用同一个正常数控制所有正整数模数参数的误差。",
+      "credit": "Hugo A. Camargo 与 Mitsuhiro Nishida 提出解析公式问题并指定两种构型。显式系数及同时成立的误差界由 TrureTuring 的 PageMultiEntropyLargeN.result 给出。",
+      "motivation": "论文研究真正 Rényi 多熵随子系统模数的变化，并在讨论中提出佩奇构型和多熵构型的大模数解析公式问题。",
+      "statement": "设 $G(a;N_A,N_B,N_C)$ 为全对称纯玻色高斯态的三阶真正 Rényi 多熵 $\\mathrm{GM}^{(3)}_3(A:B:C)$，其中 $N_A,N_B,N_C$ 为三个子系统的模数。按式 (2.1) 与 (2.10)，使用归一化副本积分，并从三方 Rényi 多熵中减去三项二方 Rényi 熵之和的一半。对称精度矩阵的对角元为 $a$，非对角元为式 (3.1) 的 $e^-$，局域纯度为 $1/a$。\n\nCamargo 与 Nishida 要求给出佩奇时刻和多熵时刻的解析大 $N$ 公式。两个辐射子系统等大时，佩奇构型为 $(2k,k,k)$，总模数 $N=4k$。多熵构型为 $(k,k,k)$，总模数 $N=3k$。证明以下公式给出的主项、常数项和 $1/N$ 阶误差界。\n\n对每个固定实数 $a>1$，令 $d=a^2-1$。证明存在实数 $K>0$，使每个正整数 $k$ 同时满足下列两式。\n\n$$\n\\left|G(a;2k,k,k)+\\frac{1}{12}\\log(4kd)-\\frac{1}{12}\\log\\!\\left(\\frac{400}{27}\\right)\\right|\n\\le \\frac{K}{4k},\n$$\n\n$$\n\\left|G(a;k,k,k)+\\frac{1}{12}\\log(3kd)-\\frac{1}{12}\\log\\!\\left(\\frac{27}{2}\\right)\\right|\n\\le \\frac{K}{3k}.\n$$",
+      "title": "Camargo–Nishida 全对称高斯态在佩奇时刻和多熵时刻的渐近公式"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-081447-6FE3-CamargoNishidaGaussianPageMultiEntropyLargeN",
+  "review_scope": {
+    "boundary_cases": "At a = 1 the source has zero entropy and the target logarithms would have zero arguments. The k = 0 case would give empty parties and zero denominators. Both cases are excluded by the stated domains.",
+    "correspondence": {
+      "conclusion": "The conjunction gives explicit absolute errors with K/(4k) and K/(3k), respectively. The common witness K is chosen once per a.",
+      "correspondence": "The Lean states are built from the same normalized contractions and grouped cuts, and the final inequalities use the two mode counts from §5.",
+      "definitions": "Eqs. (2.1)–(2.7), (2.10), (2.22)–(2.28), (3.1) and (3.3) identify the normalized replica integral, real Gaussian kernel, and genuine subtraction.",
+      "hypotheses": "The real parameter a is fixed with a greater than one. Replica order is three, outgoing sizes are equal, and the natural index k is positive.",
+      "reviewer": "site-review-zwJr3tZBMJZT3CEXDzxG-bvnVkZnlw_lsByUkXIAiKw",
+      "scope": "The target gives a quantitative answer for the two order-three sequences. The source authors posed the request and TrureTuring supplied the coefficients and error bounds.",
+      "source_statement": "ArXiv v2 §6, printed page 18, asks for large-N analytic formulas at the two configurations of §5 after Eqs. (6.2) and (6.3)."
+    },
+    "dependencies": "Target.lean imports Mathlib for matrices, finite replica index sets, real logarithms and Lebesgue integration. The pinned upstream result is the proof citation.",
+    "domains": "The state coordinates and squeezing parameter are real. The party mode counts and k are positive integers. The three-party replica indexing uses Fin 3 × Fin 3.",
+    "nonvacuity": "For any real a > 1, d = a² − 1 is positive. The index k = 1 already gives both valid configurations, at total mode counts four and three.",
+    "preparer": "site-publication-7d1f613bacb60bd73687cdc7ba29012f80f517ad",
+    "reviewer": "site-review-zwJr3tZBMJZT3CEXDzxG-bvnVkZnlw_lsByUkXIAiKw",
+    "source_sha256": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb",
+    "target_digest": "ff699c5e47674ccbf1d495b5104cc3d3642d161991d6fcf1dca884cc4f6009bf"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Hugo A. Camargo",
+      "Mitsuhiro Nishida"
+    ],
+    "locator": "§6, printed p. 18 (PDF p. 19), after Eqs. (6.2) and (6.3), in the paragraph beginning “These results can be seen as representing the ‘early-time’ behavior”. The request begins “It would be very interesting to obtain similar analytic formulas”.",
+    "path": "README.md",
+    "prior_credit": "Camargo and Nishida posed the request for analytic formulas in §6 and gave the two subsystem configurations in §5. The displayed coefficients and simultaneous error bounds are the answer formalized by TrureTuring in PageMultiEntropyLargeN.result at the cited revision.",
+    "revision": "7d1f613bacb60bd73687cdc7ba29012f80f517ad",
+    "sha256": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb"
+  },
+  "source_digest": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb",
+  "sources": {
+    "README.md": {
+      "sha256": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen MeasureTheory Matrix\nopen scoped BigOperators Matrix\n\n/-- The real off-diagonal entry of the fully symmetric state. All subtractions\nin the source formula are in ℝ, including those involving the mode count. -/\nnoncomputable def CamargoNishidaGaussian.eMinus (a : ℝ) (N : ℕ) : ℝ :=\n  ((a ^ 2 - 1) * ((N : ℝ) - 2) -\n      Real.sqrt (a ^ 2 - 1) *\n        Real.sqrt ((a ^ 2 - 1) * (N : ℝ) ^ 2 + 4 * ((N : ℝ) - 1))) /\n    (2 * a * ((N : ℝ) - 1))\n\n/-- The fully symmetric matrix on a finite coordinate index. The physical\nmode count is N; in applications it is the cardinality of the index. -/\nnoncomputable def CamargoNishidaGaussian.symmetricMatrix {ι : Type*} [DecidableEq ι] (a : ℝ) (N : ℕ) :\n    Matrix ι ι ℝ :=\n  fun i j => if i = j then a else CamargoNishidaGaussian.eMinus a N\n\n/-- The density kernel of a pure real Gaussian state with precision M. -/\nnoncomputable def CamargoNishidaGaussian.gaussianKernel {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (M : Matrix ι ι ℝ) (q q' : ι → ℝ) : ℝ :=\n  Real.sqrt (Matrix.det (Real.pi⁻¹ • M)) *\n    Real.exp (-(q ⬝ᵥ (M *ᵥ q) + q' ⬝ᵥ (M *ᵥ q')) / 2)\n\n/-- A coordinate is a party label together with a local mode label. -/\nabbrev CamargoNishidaGaussian.Mode (parties : List ℕ) :=\n  Σ k : Fin parties.length, Fin (parties.get k)\n\n/-- The fully symmetric state in party coordinates. -/\nnoncomputable def CamargoNishidaGaussian.partyMatrix (a : ℝ) (parties : List ℕ) :\n    Matrix (CamargoNishidaGaussian.Mode parties) (CamargoNishidaGaussian.Mode parties) ℝ :=\n  CamargoNishidaGaussian.symmetricMatrix a parties.sum\n\n/-- The primed coordinate of party k in replica i is the unprimed\ncoordinate of replica g_k(i), with the same local mode label. -/\nnoncomputable def CamargoNishidaGaussian.primed {R : Type*} (parties : List ℕ)\n    (g : Fin parties.length → Equiv.Perm R)\n    (x : R → CamargoNishidaGaussian.Mode parties → ℝ) (i : R) : CamargoNishidaGaussian.Mode parties → ℝ :=\n  fun p => x (g p.1 i) p\n\n/-- The twisted replica contraction as a real Lebesgue integral. -/\nnoncomputable def CamargoNishidaGaussian.Z {R : Type*} [Fintype R] (parties : List ℕ)\n    (M : Matrix (CamargoNishidaGaussian.Mode parties) (CamargoNishidaGaussian.Mode parties) ℝ)\n    (g : Fin parties.length → Equiv.Perm R) : ℝ :=\n  ∫ x : R → CamargoNishidaGaussian.Mode parties → ℝ,\n    ∏ i : R, CamargoNishidaGaussian.gaussianKernel M (x i) (CamargoNishidaGaussian.primed parties g x i)\n\n/-- The replica torus for three parties. -/\nabbrev CamargoNishidaGaussian.Replica3 (n : ℕ) := Fin n × Fin n\n\n/-- Increment the first coordinate: consecutive cycles in the source. -/\nnoncomputable def CamargoNishidaGaussian.g_A (n : ℕ) : Equiv.Perm (CamargoNishidaGaussian.Replica3 n) :=\n  Equiv.prodCongr (finRotate n) (Equiv.refl (Fin n))\n\n/-- Increment the second coordinate: cycles with source stride n. -/\nnoncomputable def CamargoNishidaGaussian.g_B (n : ℕ) : Equiv.Perm (CamargoNishidaGaussian.Replica3 n) :=\n  Equiv.prodCongr (Equiv.refl (Fin n)) (finRotate n)\n\n/-- The third party has no twist. -/\nnoncomputable def CamargoNishidaGaussian.g_C (n : ℕ) : Equiv.Perm (CamargoNishidaGaussian.Replica3 n) := Equiv.refl _\n\nnoncomputable def CamargoNishidaGaussian.twists3 (n : ℕ) : Fin 3 → Equiv.Perm (CamargoNishidaGaussian.Replica3 n) :=\n  fun k => if k = 0 then CamargoNishidaGaussian.g_A n else if k = 1 then CamargoNishidaGaussian.g_B n else CamargoNishidaGaussian.g_C n\n\n/-- The tripartite replica integral has n² copies. -/\nnoncomputable def CamargoNishidaGaussian.Z3 (n NA NB NC : ℕ) (a : ℝ) : ℝ :=\n  CamargoNishidaGaussian.Z [NA, NB, NC] (CamargoNishidaGaussian.partyMatrix a [NA, NB, NC]) (CamargoNishidaGaussian.twists3 n)\n\n/-- For two parties the first is cycled and the second is untwisted. -/\nnoncomputable def CamargoNishidaGaussian.twists2 (n : ℕ) : Fin 2 → Equiv.Perm (Fin n) :=\n  fun k => if k = 0 then finRotate n else Equiv.refl _\n\nnoncomputable def CamargoNishidaGaussian.Z2 (n NL NR : ℕ) (a : ℝ) : ℝ :=\n  CamargoNishidaGaussian.Z [NL, NR] (CamargoNishidaGaussian.partyMatrix a [NL, NR]) (CamargoNishidaGaussian.twists2 n)\n\n/-- Sₙ⁽³⁾ includes the factor 1/n and the n²-th power of Z₁. -/\nnoncomputable def CamargoNishidaGaussian.S3 (n NA NB NC : ℕ) (a : ℝ) : ℝ :=\n  (1 / (1 - (n : ℝ))) * (1 / (n : ℝ)) *\n    Real.log (CamargoNishidaGaussian.Z3 n NA NB NC a / (CamargoNishidaGaussian.Z3 1 NA NB NC a) ^ (n ^ 2))\n\n/-- Sₙ⁽²⁾ includes the n-th power of Z₁. -/\nnoncomputable def CamargoNishidaGaussian.S2 (n NL NR : ℕ) (a : ℝ) : ℝ :=\n  (1 / (1 - (n : ℝ))) * Real.log (CamargoNishidaGaussian.Z2 n NL NR a / (CamargoNishidaGaussian.Z2 1 NL NR a) ^ n)\n\n/-- Genuine tripartite multi-entropy subtracts half the three bipartite entropies. -/\nnoncomputable def CamargoNishidaGaussian.GM3 (n NA NB NC : ℕ) (a : ℝ) : ℝ :=\n  CamargoNishidaGaussian.S3 n NA NB NC a -\n    (1 / 2) * (CamargoNishidaGaussian.S2 n (NA + NB) NC a + CamargoNishidaGaussian.S2 n (NB + NC) NA a +\n      CamargoNishidaGaussian.S2 n (NC + NA) NB a)\n\n/-- Fixed-squeezing bounds at the Page and multi-entropy configurations. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (a : ℝ), 1 < a →\n    ∃ (K : ℝ), 0 < K ∧\n      ∀ (k : ℕ), 0 < k →\n        (|CamargoNishidaGaussian.GM3 3 (2 * k) k k a +\n              (1 / 12 : ℝ) * Real.log ((4 * (k : ℝ)) * (a ^ 2 - 1)) -\n              (1 / 12 : ℝ) * Real.log (400 / 27 : ℝ)| ≤\n            K / (4 * (k : ℝ))) ∧\n        (|CamargoNishidaGaussian.GM3 3 k k k a +\n              (1 / 12 : ℝ) * Real.log ((3 * (k : ℝ)) * (a ^ 2 - 1)) -\n              (1 / 12 : ℝ) * Real.log (27 / 2 : ℝ)| ≤\n            K / (3 * (k : ℝ)))\n",
+    "state": "preparing",
+    "target_digest": "ff699c5e47674ccbf1d495b5104cc3d3642d161991d6fcf1dca884cc4f6009bf"
+  },
+  "target_id": "proposition"
+}

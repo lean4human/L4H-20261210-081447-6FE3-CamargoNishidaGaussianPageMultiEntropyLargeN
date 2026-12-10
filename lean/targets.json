@@ -24,6 +24,30 @@
           "value": "这两条公式给出每个固定压缩参数下，佩奇构型和多熵构型的三阶真正多熵渐近式，精确至常数项，并控制 $O(1/N)$ 误差。"
         }
       },
+      "review": {
+        "boundary_cases": "At a = 1 the source has zero entropy and the target logarithms would have zero arguments. The k = 0 case would give empty parties and zero denominators. Both cases are excluded by the stated domains.",
+        "correspondence": {
+          "conclusion": "The conjunction gives explicit absolute errors with K/(4k) and K/(3k), respectively. The common witness K is chosen once per a.",
+          "correspondence": "The Lean states are built from the same normalized contractions and grouped cuts, and the final inequalities use the two mode counts from §5.",
+          "definitions": "Eqs. (2.1)–(2.7), (2.10), (2.22)–(2.28), (3.1) and (3.3) identify the normalized replica integral, real Gaussian kernel, and genuine subtraction.",
+          "hypotheses": "The real parameter a is fixed with a greater than one. Replica order is three, outgoing sizes are equal, and the natural index k is positive.",
+          "reviewer": "site-review-zwJr3tZBMJZT3CEXDzxG-bvnVkZnlw_lsByUkXIAiKw",
+          "scope": "The target gives a quantitative answer for the two order-three sequences. The source authors posed the request and TrureTuring supplied the coefficients and error bounds.",
+          "source_statement": "ArXiv v2 §6, printed page 18, asks for large-N analytic formulas at the two configurations of §5 after Eqs. (6.2) and (6.3)."
+        },
+        "dependencies": "Target.lean imports Mathlib for matrices, finite replica index sets, real logarithms and Lebesgue integration. The pinned upstream result is the proof citation.",
+        "domains": "The state coordinates and squeezing parameter are real. The party mode counts and k are positive integers. The three-party replica indexing uses Fin 3 × Fin 3.",
+        "evidence": {
+          "audit_sha256": "eb67c82ae5232ca7198d201c2186ba0f55fbf880ef89dafdd7491fd7af225981",
+          "owner_pull_request": 1,
+          "proposal_sha256": "92345ddebd4dd5e1c3fbc155425c57817b985f8b4a3db95679d868157cd26ed3"
+        },
+        "nonvacuity": "For any real a > 1, d = a² − 1 is positive. The index k = 1 already gives both valid configurations, at total mode counts four and three.",
+        "preparer": "site-publication-7d1f613bacb60bd73687cdc7ba29012f80f517ad",
+        "reviewer": "site-review-zwJr3tZBMJZT3CEXDzxG-bvnVkZnlw_lsByUkXIAiKw",
+        "source_sha256": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb",
+        "target_digest": "ff699c5e47674ccbf1d495b5104cc3d3642d161991d6fcf1dca884cc4f6009bf"
+      },
       "source": {
         "authors": [
           "Hugo A. Camargo",
@@ -35,7 +59,7 @@
         "revision": "7d1f613bacb60bd73687cdc7ba29012f80f517ad",
         "sha256": "bf53cb617a2a44df2360b96df6e354dc19eb1e7a901a448edb083c44218a8beb"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "ff699c5e47674ccbf1d495b5104cc3d3642d161991d6fcf1dca884cc4f6009bf"
     }
   }
